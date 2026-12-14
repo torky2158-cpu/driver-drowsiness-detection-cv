@@ -71,7 +71,7 @@ python main.py --cnn
 
 The project uses images from the NTHU Driver Drowsiness Detection dataset (NTHU-DDD), created by the Computer Vision Lab at National Tsing Hua University. It is not needed to run `main.py`.
 
-Download: [NTHU-DDD](PASTE_DATASET_LINK_HERE)
+Download: [NTHU-DDD](https://www.kaggle.com/datasets/ikhlaselhamly/nthu-ddd)
 
 ## Project structure
 
