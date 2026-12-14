@@ -29,14 +29,21 @@ A real-time system that watches the driver through a webcam, detects eye closure
 | Yawn | Mouth wide open for 1.2 s or more |
 | Fatigue | 3 yawns in 2 minutes, or PERCLOS of 25% or more over the last minute |
 
+The displayed PERCLOS estimate uses valid tracking time in a rolling 60-second
+window. The display shows progress until 20 seconds of valid time are available.
+Closures shorter than 0.30 seconds count toward valid time only. Longer closures
+count from their start. Missing faces, unavailable eyes and gaps over 0.50 seconds
+interrupt closure timing. The eye-based fatigue flag clears at 20% or below
+or when there is insufficient history. Yawn counts and the continuous 1.5-second
+closure alarm are independent. These thresholds are experimental settings.
+
 Otsu thresholding of the eyes and the Freeman chain code of the mouth contour are shown in the debug view for illustration. They do not affect the decision.
 
 ## Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/driver-drowsiness-detection-cv.git
-cd driver-drowsiness-detection-cv
-pip install -r requirements.txt
+# Run from the directory containing main.py with Python 3.12
+python -m pip install -r requirements.txt
 ```
 
 ## Usage
@@ -55,31 +62,34 @@ The face landmark model is downloaded automatically on the first run. Look at th
 
 Options: `--camera 1` to choose another camera, `--video path.mp4` to run on a video file.
 
-## Optional: CV + CNN experiment
+## Project structure
 
-`train.py` trains a MobileNetV3-Small classifier and compares three methods on a driver unseen during training: CV only, CNN only and CV + CNN. You only need it if you want to run this experiment. Using the project without it is recommended.
+Run everything through `main.py`. The implementation lives in `driver_monitor/`.
 
-```bash
-pip install -r requirements-train.txt
-python train.py --data path/to/NTHU-DDD
-python main.py --cnn
-```
+| Module | Responsibility |
+| --- | --- |
+| pipeline.py | Camera and video loop, keyboard controls |
+| config.py | Paths, thresholds and durations |
+| preprocessing.py | Light, night mode and glare correction |
+| landmarks.py | Model download and face landmark detection |
+| geometry.py | Landmark indices, regions, distances and face crops |
+| eyes.py | EAR, eye segmentation and glare measurement |
+| mouth.py | MAR, mouth segmentation, contour area and chain code |
+| monitor.py | Calibration, PERCLOS, yawns and alarm decisions |
+| alarm.py | Tone generation and audio playback |
+| display.py | Overlays and debug images |
+| debug_view.py | Press d to compare original regions, grayscale, filtered masks and boundaries. Yellow outlines show landmark hulls and mint outlines show segmented contours. |
+| classifier.py | Optional CNN adapter. Training code and weights are absent, so leave --cnn disabled. |
 
-`--cnn` displays the CNN score on screen. It does not change the alarm decision.
+## Tests
+
+Run `python -m unittest discover -v` from this directory. The tests in
+`tests/test_monitor.py` exercise the time rules without using a camera or sound.
 
 ## Dataset
 
-The project uses images from the NTHU Driver Drowsiness Detection dataset (NTHU-DDD), created by the Computer Vision Lab at National Tsing Hua University. It is not needed to run `main.py`.
-
-Download: [NTHU-DDD](https://www.kaggle.com/datasets/ikhlaselhamly/nthu-ddd)
-
-## Project structure
-
-```
-main.py      camera loop, decision rules and alarm
-vision.py    Computer Vision techniques
-train.py     optional CNN training and comparison
-```
+No dataset is required for the live demo. [NTHU-DDD](https://www.kaggle.com/datasets/ikhlaselhamly/nthu-ddd)
+is a possible evaluation source. This copy contains no dataset or benchmark results.
 
 ## Limitations
 
