@@ -1,23 +1,23 @@
-# Driver Drowsiness Detection Using Computer Vision
+# 🚗 Driver Drowsiness Detection Using Computer Vision
 
 A real-time **Computer Vision system** designed to monitor drivers through a webcam or video file, detecting signs of drowsiness, yawning, and fatigue. The system displays live measurements and driver status while triggering audio alerts when necessary.
 
 The project provides two detection modes:
 
-- **Pure Computer Vision (`main.py`):** Uses MediaPipe Face Landmarker, geometric ratios, morphological operations, contour analysis, and temporal rules with automatic per-driver calibration. No model training is required.
-- **Hybrid CV + CNN (`main_cnn.py`):** Combines the Computer Vision pipeline with a trained MobileNetV3-Small classifier to improve detection performance through calibrated predictions.
+- 👁️ **Pure Computer Vision (`main.py`):** Uses MediaPipe Face Landmarker, geometric ratios, morphological operations, contour analysis, and temporal rules with automatic per-driver calibration. No model training is required.
+- 🧠 **Hybrid CV + CNN (`main_cnn.py`):** Combines the Computer Vision pipeline with a trained MobileNetV3-Small classifier to improve detection performance through calibrated predictions.
 
 ---
 
-## Problem Definition
+## 🎯 Problem Definition
 
 Driver drowsiness reduces reaction time and situational awareness, increasing the risk of road accidents.
 
 The goal of this project is to detect early signs of driver fatigue and provide timely audio alerts.
 
 **Input:**
-- Live webcam feed.
-- Recorded video files.
+- 📷 Live webcam feed.
+- 🎞️ Recorded video files.
 
 **Output:**
 - Real-time driver state classification:
@@ -31,25 +31,25 @@ The goal of this project is to detect early signs of driver fatigue and provide 
   - Mouth opening area.
   - PERCLOS.
   - Yawn count.
-- Audio alerts when drowsiness or yawning is detected.
+- 🔊 Audio alerts when drowsiness or yawning is detected.
 
 ---
 
-## Features
+## ✨ Features
 
-- **Eye Closure Detection:** Uses EAR with individual driver calibration.
-- **Yawn Detection:** Combines MAR and mouth opening area.
-- **Fatigue Monitoring:** Tracks PERCLOS and yawn frequency.
-- **Automatic Night Mode:** Uses Gamma Correction and CLAHE to improve visibility in low-light conditions.
-- **Glasses Glare Handling:** Uses masking and inpainting to reduce reflections around the eyes.
-- **Per-Driver Calibration:** Adapts detection thresholds to individual drivers.
-- **Real-Time Processing:** Runs the Computer Vision pipeline on CPU.
-- **Audio Alerts:** Non-blocking sound notifications on Windows.
-- **Hybrid Detection:** Combines traditional Computer Vision techniques with MobileNetV3-Small.
+- 👁️ **Eye Closure Detection:** Uses EAR with individual driver calibration.
+- 🥱 **Yawn Detection:** Combines MAR and mouth opening area.
+- 📊 **Fatigue Monitoring:** Tracks PERCLOS and yawn frequency.
+- 🌙 **Automatic Night Mode:** Uses Gamma Correction and CLAHE to improve visibility in low-light conditions.
+- 🕶️ **Glasses Glare Handling:** Uses masking and inpainting to reduce reflections around the eyes.
+- 🎯 **Per-Driver Calibration:** Adapts detection thresholds to individual drivers.
+- ⚡ **Real-Time Processing:** Runs the Computer Vision pipeline on CPU.
+- 🔔 **Audio Alerts:** Non-blocking sound notifications on Windows.
+- 🧠 **Hybrid Detection:** Combines traditional Computer Vision techniques with MobileNetV3-Small.
 
 ---
 
-## How It Works
+## ⚙️ How It Works
 
 The system processes each frame through the following pipeline:
 
@@ -62,7 +62,7 @@ The system processes each frame through the following pipeline:
 7. **Temporal Analysis:** Tracks eye closure duration, yawning frequency, and PERCLOS.
 8. **Decision & Alert:** Classifies the driver's state and triggers an audio alert when necessary.
 
-### Detection Rules
+### 🚨 Detection Rules
 
 | Condition | Detection Rule |
 |---|---|
@@ -70,7 +70,7 @@ The system processes each frame through the following pipeline:
 | **Yawn** | Mouth remains widely open for 1.2 seconds or more. |
 | **Fatigue** | 3 yawns within 2 minutes, or PERCLOS ≥ 25% over the last minute. |
 
-### Driver Calibration
+### 🎯 Driver Calibration
 
 During the first **4 seconds** of operation, the system establishes a baseline for the driver's normal open-eye EAR.
 
@@ -80,7 +80,7 @@ During the first **4 seconds** of operation, the system establishes a baseline f
 
 ---
 
-## Computer Vision Techniques
+## 🔬 Computer Vision Techniques
 
 | Technique | Application |
 |---|---|
@@ -97,13 +97,13 @@ During the first **4 seconds** of operation, the system establishes a baseline f
 
 ---
 
-## Dataset & Preprocessing
+## 📂 Dataset & Preprocessing
 
 ### Dataset
 
 The project uses the **NTHU Driver Drowsiness Detection (NTHU-DDD)** dataset from the Computer Vision Lab at National Tsing Hua University.
 
-**Dataset Source:** [NTHU-DDD on Kaggle](https://www.kaggle.com/datasets/ikhlaselhamly/nthu-ddd/data)
+🔗 **[NTHU-DDD Dataset – Kaggle](https://www.kaggle.com/datasets/ikhlaselhamly/nthu-ddd/data)**
 
 The prepared dataset contains approximately 18,000 samples:
 
@@ -143,7 +143,7 @@ To evaluate generalization to unseen drivers, the dataset is split by subject.
 
 ---
 
-## Results & Evaluation
+## 📈 Results & Evaluation
 
 The models were evaluated on **1,825 test frames from unseen subject `006`**.
 
@@ -158,7 +158,7 @@ The models were evaluated on **1,825 test frames from unseen subject `006`**.
 | CNN Only (Calibrated) | 0.707 | 0.834 | 0.294 | 0.435 |
 | **CV + CNN (Calibrated)** | **0.765** | **0.760** | **0.569** | **0.650** |
 
-### Best Performing Approach
+### 🏆 Best Performing Approach
 
 The **Calibrated CV + CNN** approach achieved the best overall performance:
 
@@ -171,19 +171,11 @@ The **Calibrated CV + CNN** approach achieved the best overall performance:
 
 Calibration improved the combined model's overall performance, achieving a better balance between precision and recall.
 
-### Confusion Matrices
-
-Confusion matrix visualizations are available in the `outputs/` directory.
-
-The best-performing model's confusion matrix:
-
-![Confusion Matrix](outputs/confusion_CV_CNN_calibrated.png)
-
 ---
 
-## Discussion
+## 💡 Discussion
 
-### Strengths
+### ✅ Strengths
 
 - Pure Computer Vision mode requires no model training.
 - Real-time processing on CPU.
@@ -193,7 +185,7 @@ The best-performing model's confusion matrix:
 - Glasses glare reduction.
 - Combines multiple visual indicators for fatigue detection.
 
-### Limitations
+### ⚠️ Limitations
 
 - Detection accuracy depends on facial landmark quality.
 - Strong reflections may completely obscure the eyes.
@@ -201,7 +193,7 @@ The best-performing model's confusion matrix:
 - Simulated drowsiness in NTHU-DDD may differ from real-world fatigue.
 - Cross-subject domain shift affects standalone CNN recall, which remains relatively conservative (0.286–0.294) on unseen subject `006`.
 
-### Future Improvements
+### 🚀 Future Improvements
 
 - Integrate head pose estimation to detect head nodding.
 - Support infrared cameras for night driving.
@@ -210,7 +202,7 @@ The best-performing model's confusion matrix:
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 driver-drowsiness-detection-cv/
@@ -235,7 +227,7 @@ driver-drowsiness-detection-cv/
 
 ---
 
-## Controls
+## 🎮 Controls
 
 | Key | Action |
 |---|---|
@@ -245,7 +237,9 @@ driver-drowsiness-detection-cv/
 
 ---
 
-## Acknowledgements
+## 🙏 Acknowledgements
 
 - **NTHU Driver Drowsiness Detection Dataset:** Computer Vision Lab, National Tsing Hua University.
 - **MediaPipe:** For real-time facial landmark detection.
+
+---
