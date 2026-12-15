@@ -177,7 +177,7 @@ Confusion matrix visualizations are available in the `outputs/` directory.
 
 The best-performing model's confusion matrix:
 
-`outputs/confusion_CV_CNN_calibrated.png`
+![Confusion Matrix](outputs/confusion_CV_CNN_calibrated.png)
 
 ---
 
@@ -210,53 +210,6 @@ The best-performing model's confusion matrix:
 
 ---
 
-## Installation & Usage
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/torky2158-cpu/driver-drowsiness-detection-cv.git
-cd driver-drowsiness-detection-cv
-```
-
-### 2. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Run the System
-
-**Pure Computer Vision Mode:**
-
-```bash
-python main.py
-```
-
-**Hybrid CV + CNN Mode:**
-
-```bash
-python main_cnn.py
-```
-
-The hybrid mode requires the trained model:
-
-`outputs/best_model.pt`
-
-The MediaPipe Face Landmarker model is downloaded automatically on the first run.
-
-**Calibration:** Look directly at the camera with your eyes open during the first 4 seconds.
-
-**Controls:**
-
-| Key | Action |
-|---|---|
-| `q` | Quit |
-| `c` | Recalibrate |
-| `d` | Toggle debug view |
-
----
-
 ## Project Structure
 
 ```text
@@ -279,6 +232,16 @@ driver-drowsiness-detection-cv/
 ├── requirements-train.txt
 └── README.md
 ```
+
+---
+
+## Controls
+
+| Key | Action |
+|---|---|
+| `q` | Quit the application |
+| `c` | Recalibrate the system |
+| `d` | Toggle debug visualization |
 
 ---
 
