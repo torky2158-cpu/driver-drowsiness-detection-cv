@@ -2,7 +2,7 @@
 
 A real-time Computer Vision system that monitors a driver through a webcam or video file to detect eye closure, yawning, and fatigue patterns, displaying live status and metrics on screen and triggering a non-blocking audio alarm on Windows.
 
-The system provides two operating modes: a pure Computer Vision mode (`main.py`) that requires no training and relies on MediaPipe Face Landmarker landmarks with geometric ratios, morphological/contour analysis, per-driver calibration, and temporal rules, and a hybrid mode (`main_cnn.py`) that integrates a `MobileNetV3-Small` classifier (`outputs/best_model.pt`) trained via `train.py` with per-driver score calibration to mitigate posture bias.
+The system provides two operating modes: a pure Computer Vision mode (`main.py`) that requires no training and relies on MediaPipe Face Landmarker landmarks with geometric ratios, morphological/contour analysis, per-driver calibration, and temporal rules, and a hybrid mode (`main_cnn.py`) that integrates a `MobileNetV3-Small` classifier (`outputs/best_model.pt`) with per-driver score calibration over the first 4 seconds to mitigate posture bias.
 
 ## Problem Definition
 
@@ -48,7 +48,7 @@ During the first **4 seconds** (or upon pressing `c`), the system calibrates to 
 | Convex Hull | Eye and mouth regions (`vision.py`) | Yes (region masks) |
 | Otsu thresholding, morphology, contours | Mouth opening area (`vision.py`) | Yes (yawn check) |
 | `EAR`, `MAR`, `PERCLOS` and time rules | Eye closure, yawning and fatigue logic | Yes |
-| `MobileNetV3-Small` (`outputs/best_model.pt`) | Hybrid inference (`main_cnn.py`, trained via `train.py`) | Yes (in `main_cnn.py`) |
+| `MobileNetV3-Small` (`outputs/best_model.pt`) | Hybrid inference (`main_cnn.py`, trained in `train.py`) | Yes (in `main_cnn.py`) |
 | Otsu threshold on the eyes, Freeman chain code | Debug view (`d` key) | No (illustration only) |
 
 ## Data and Preprocessing
@@ -62,16 +62,51 @@ During the first **4 seconds** (or upon pressing `c`), the system calibrates to 
   - Normalization
   - Augmentation (random crop, flip, rotation, perspective warp, color jitter, and blur), on training data only
 
-## Operating Modes & Training
+## Results and Evaluation
 
-The system provides two operating modes:
+Test subject: `006` (`1,825` test frames, unseen during training). Metrics are computed per frame and saved in `outputs/comparison.csv` along with thresholds in `outputs/thresholds.json`.
 
-- **Mode 1 — Pure Computer Vision (`main.py`):** Runs in real time on a CPU without training using MediaPipe landmarks and geometric/temporal rules.
-- **Mode 2 — Hybrid CV + CNN (`main_cnn.py`):** Uses `MobileNetV3-Small` trained via `train.py` and loaded from `outputs/best_model.pt`, with per-driver calibration over the first 4 seconds so normal posture is not mistaken for drowsiness.
+| Method | Accuracy | Precision | Recall | F1 |
+| :--- | :---: | :---: | :---: | :---: |
+| CV only | 0.671 | 0.599 | 0.433 | 0.502 |
+| CNN only | 0.706 | 0.844 | 0.286 | 0.427 |
+| CV + CNN | 0.724 | 0.703 | 0.487 | 0.576 |
+| CV only (calibrated) | 0.702 | 0.593 | 0.710 | 0.646 |
+| CNN only (calibrated) | 0.707 | 0.834 | 0.294 | 0.435 |
+| **CV + CNN (calibrated)** | **0.765** | **0.760** | **0.569** | **0.650** |
 
-`train.py` automatically uses a GPU when available (select a GPU runtime such as T4 GPU in Google Colab for faster training; otherwise it falls back to CPU) and saves evaluation outputs and plots in `outputs/`.
+### Confusion Matrices
+
+Confusion matrix plots are generated inside `outputs/`:
+- `outputs/confusion_CVonly.png`
+- `outputs/confusion_CVonly_calibrated.png`
+- `outputs/confusion_CNNonly.png`
+- `outputs/confusion_CNNonly_calibrated.png`
+- `outputs/confusion_CV_CNN.png`
+- `outputs/confusion_CV_CNN_calibrated.png`
+
+## Discussion
+
+### Strengths
+- Needs no training in pure CV mode (`main.py`) and runs in real time on a CPU
+- Calibrates to each driver, so it adapts to different faces, eye openness, and camera positions
+- Handles dark cabins and glasses glare
+
+### Weaknesses
+- Depends on the quality of the facial landmarks
+- Strong glare can hide the eyes completely
+- Very dark cabins need an infrared camera
+- Simulated drowsiness in NTHU-DDD and cross-subject domain shift keep standalone CNN recall conservative (`0.286`–`0.294`) on unseen subjects (`006`), though combining calibrated CV + CNN improves overall F1 to `0.650`
+
+### Possible Improvements
+- Add head pose estimation to detect nodding
+- Use an infrared camera for night driving
+- Train on a larger and more varied dataset
+- Use a temporal model (for example an LSTM) over the `EAR` and `MAR` sequences
+
+## Installation
 
 ```bash
-pip install -r requirements-train.txt
-python train.py --data path/to/NTHU-DDD
-python main_cnn.py
+git clone [https://github.com/torky2158-cpu/driver-drowsiness-detection-cv.git](https://github.com/torky2158-cpu/driver-drowsiness-detection-cv.git)
+cd driver-drowsiness-detection-cv
+pip install -r requirements.txt
