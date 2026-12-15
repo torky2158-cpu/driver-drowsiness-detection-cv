@@ -4,86 +4,74 @@ A real-time Computer Vision system that monitors a driver through a webcam or vi
 
 The system provides two operating modes: a pure Computer Vision mode (`main.py`) that requires no training and relies on MediaPipe Face Landmarker landmarks with geometric ratios, morphological/contour analysis, per-driver calibration, and temporal rules, and a hybrid mode (`main_cnn.py`) that integrates a `MobileNetV3-Small` classifier (`outputs/best_model.pt`) trained via `train.py` with per-driver score calibration to mitigate posture bias.
 
-## 1. Project Idea and Problem Definition (1 Mark)
+## Problem Definition
 
 - **Goal:** Detect driver drowsiness and fatigue early and alert the driver before a critical driving incident occurs.
 - **Why It Matters:** Drowsiness slows reaction time and reduces situational awareness, making it a known cause of road accidents.
 - **Input:** Live webcam feed (`--camera`) or a recorded video file (`--video`).
 - **Output:** Real-time state classification (`ALERT`, `YAWNING`, `FATIGUE`, `DROWSY`) overlaid on the video frame with live measurements (`EAR`, `MAR`, mouth opening area, `PERCLOS`, yawn count) and an audible alarm when drowsiness or yawning is triggered.
 
-## 2. Data Collection and Preprocessing (1.5 Marks)
+## Features
 
-- **Dataset Source:** NTHU Driver Drowsiness Detection (NTHU-DDD), Computer Vision Lab, National Tsing Hua University. The prepared pipeline processes 18,000 samples (`train: 10025`, `val: 5939`, `test: 1825`) across subjects with and without glasses, covering yawning, slow blinking with nodding, and normal driving. (`main.py` runs directly without needing the dataset, while `train.py` prepares the data, trains `MobileNetV3-Small`, and evaluates on unseen subjects.)
-- **Subject-Wise Split:** Split by driver/subject (`Test subject: 006`) so the evaluated driver is unseen during training.
-- **Preprocessing Pipeline:**
-  - Frame brightness check followed by gamma correction and CLAHE for low-light frames
-  - Eye-region glare masking and inpainting to reduce glasses reflections
-  - Facial landmark extraction, face bounding-box cropping, resizing (`192x192` to `160x160`), and tensor normalization
-  - Data augmentation applied to the training set only (random crop, horizontal flip, rotation, perspective warp, color jitter, and blur)
+- Eye closure detection with the Eye Aspect Ratio (`EAR`), calibrated for each driver
+- Yawn detection with the Mouth Aspect Ratio (`MAR`) and the mouth opening area
+- Fatigue tracking with `PERCLOS` and yawn frequency
+- Automatic night mode (gamma correction and CLAHE)
+- Glasses glare handling (masking and inpainting)
+- Non-blocking audio alarm (Windows)
 
-## 3. Implementation of Computer Vision Techniques (3 Marks)
+## How It Works
 
-### Pipeline Steps
-1. Measure frame brightness and apply gamma correction and CLAHE in dark lighting.
-2. Suppress small specular reflections/glare around the eyes using HSV masking and inpainting.
-3. Extract facial landmarks using MediaPipe Face Landmarker.
-4. Construct Convex Hulls for the eye and mouth regions.
-5. Segment the mouth opening using thresholding, morphological operations, and contours.
-6. Compute Eye Aspect Ratio (`EAR`), Mouth Aspect Ratio (`MAR`), mouth opening area, and `PERCLOS`.
-7. Apply temporal decision rules, 4-second per-driver calibration, and audio/visual alerts.
+1. Measure the brightness and enhance the frame if it is dark.
+2. Remove small reflections around the eyes.
+3. Locate the facial landmarks (MediaPipe).
+4. Build the Convex Hull of the eyes and the mouth.
+5. Segment the mouth opening with thresholding, morphology and contours.
+6. Compute `EAR`, `MAR` and the mouth opening area.
+7. Apply the time rules and raise the alarm.
 
-### Decision Rules & Per-Driver Calibration
+| Sign | Rule |
+| :--- | :--- |
+| **Drowsy** | Eyes closed for 1.5 s or more |
+| **Yawn** | Mouth wide open for 1.2 s or more |
+| **Fatigue** | 3 yawns in 2 minutes, or `PERCLOS` of 25% or more over the last minute |
+
 During the first **4 seconds** (or upon pressing `c`), the system calibrates to the driver's open-eye baseline and sets the eye-closure limit to **75%** of the driver's typical open-eye `EAR` (and calibrates the CNN drowsiness score in `main_cnn.py` so normal posture is not mistaken for drowsiness).
 
-| State / Sign | Temporal Rule |
-| :--- | :--- |
-| **DROWSY** | Eyes closed (`EAR` below calibrated threshold) for **1.5 s** or more |
-| **YAWNING** | Mouth wide open (`MAR` / mouth opening area) for **1.2 s** or more |
-| **FATIGUE** | **3 yawns** within **2 minutes**, or **PERCLOS >= 25%** over the last **1 minute** |
-
-### Techniques Summary
+## Computer Vision Techniques
 
 | Technique | Where It Is Used | Affects Decision |
 | :--- | :--- | :--- |
-| Gamma correction & CLAHE | Low-light enhancement (`vision.py`) | Yes (improved frame quality) |
-| HSV masking & inpainting | Glasses glare removal around eyes (`vision.py`) | Yes (cleaner eye features) |
-| MediaPipe Face Landmarker | Facial landmarks, eyes, mouth, face box | Yes |
-| Convex Hull | Eye and mouth region masks (`vision.py`) | Yes |
-| Otsu thresholding, morphology, contours | Mouth opening area & yawn check (`vision.py`) | Yes |
-| `EAR`, `MAR`, `PERCLOS` & time rules | Eye closure, yawning, and fatigue logic | Yes |
+| Gamma correction and CLAHE | Night mode (`vision.py`) | Yes (better input) |
+| HSV masking and inpainting | Removing glasses glare (`vision.py`) | Yes (cleaner eyes) |
+| Facial landmarks | Eyes, mouth and face box | Yes |
+| Convex Hull | Eye and mouth regions (`vision.py`) | Yes (region masks) |
+| Otsu thresholding, morphology, contours | Mouth opening area (`vision.py`) | Yes (yawn check) |
+| `EAR`, `MAR`, `PERCLOS` and time rules | Eye closure, yawning and fatigue logic | Yes |
 | `MobileNetV3-Small` (`outputs/best_model.pt`) | Hybrid inference (`main_cnn.py`, trained via `train.py`) | Yes (in `main_cnn.py`) |
-| Eye Otsu threshold & Freeman chain code | Debug view (`d` key) | No (visual inspection only) |
+| Otsu threshold on the eyes, Freeman chain code | Debug view (`d` key) | No (illustration only) |
 
-## 4. Results and Evaluation (1.5 Marks)
+## Data and Preprocessing
 
-Evaluation was conducted per frame on unseen **Test subject `006`** (`1,825` test frames), comparing pure CV, standalone CNN, and hybrid CV + CNN with and without per-driver calibration. Full metrics are saved in `outputs/comparison.csv` and thresholds in `outputs/thresholds.json`.
+- **Dataset:** NTHU Driver Drowsiness Detection (NTHU-DDD), Computer Vision Lab, National Tsing Hua University. Prepared set of 18,000 samples (`train: 10025`, `val: 5939`, `test: 1825`), across subjects with and without glasses, covering yawning, slow blinking with nodding, and normal driving. (`main.py` runs directly without needing the dataset, while `train.py` prepares the data, trains `MobileNetV3-Small`, and evaluates on unseen subjects.)
+- **Subject-Wise Split:** Split by driver/subject (`Test subject: 006`) so the test subject is never seen during training.
+- **Preprocessing:**
+  - Brightness check, then gamma correction and CLAHE for dark images
+  - Glare removal around the eyes
+  - Face detection and cropping, resizing to 192x192 and then 160x160
+  - Normalization
+  - Augmentation (random crop, flip, rotation, perspective warp, color jitter, and blur), on training data only
 
-| Method | Accuracy | Precision | Recall | F1 |
-| :--- | :---: | :---: | :---: | :---: |
-| CV only | 0.671 | 0.599 | 0.433 | 0.502 |
-| CNN only | 0.706 | 0.844 | 0.286 | 0.427 |
-| CV + CNN | 0.724 | 0.703 | 0.487 | 0.576 |
-| CV only (calibrated) | 0.702 | 0.593 | 0.710 | 0.646 |
-| CNN only (calibrated) | 0.707 | 0.834 | 0.294 | 0.435 |
-| **CV + CNN (calibrated)** | **0.765** | **0.760** | **0.569** | **0.650** |
+## Operating Modes & Training
 
-### Confusion Matrices
-Generated in `outputs/`:
-- `outputs/confusion_CVonly.png`
-- `outputs/confusion_CVonly_calibrated.png`
-- `outputs/confusion_CNNonly.png`
-- `outputs/confusion_CNNonly_calibrated.png`
-- `outputs/confusion_CV_CNN.png`
-- `outputs/confusion_CV_CNN_calibrated.png`
+The system provides two operating modes:
 
-### Discussion
+- **Mode 1 — Pure Computer Vision (`main.py`):** Runs in real time on a CPU without training using MediaPipe landmarks and geometric/temporal rules.
+- **Mode 2 — Hybrid CV + CNN (`main_cnn.py`):** Uses `MobileNetV3-Small` trained via `train.py` and loaded from `outputs/best_model.pt`, with per-driver calibration over the first 4 seconds so normal posture is not mistaken for drowsiness.
 
-#### Strengths
-- Real-time CPU execution in the pure CV mode (`main.py`) with no training required.
-- Per-driver calibration adapts to individual facial geometry, eye openness, and camera placement.
-- Handles low-light conditions and glasses glare via brightness enhancement and inpainting.
+`train.py` automatically uses a GPU when available (select a GPU runtime such as T4 GPU in Google Colab for faster training; otherwise it falls back to CPU) and saves evaluation outputs and plots in `outputs/`.
 
-#### Weaknesses
-- Performance depends on reliable facial landmark detection; severe head tilt, occlusion, or strong glare can degrade landmarks.
-- Extreme darkness without infrared illumination limits visible-light camera accuracy.
-- Simulated drowsiness in NTHU-DDD and cross-subject domain shift keep standalone CNN recall conservative (`0.28
+```bash
+pip install -r requirements-train.txt
+python train.py --data path/to/NTHU-DDD
+python main_cnn.py
