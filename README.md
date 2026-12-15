@@ -1,4 +1,4 @@
-Markdown# Driver Drowsiness Detection using Computer Vision
+# Driver Drowsiness Detection using Computer Vision
 
 A real-time Computer Vision system that monitors a driver through a webcam or video file to detect eye closure, yawning, and fatigue patterns, displaying live status and metrics on screen and triggering a non-blocking audio alarm on Windows.
 
