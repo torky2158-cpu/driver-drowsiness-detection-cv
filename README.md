@@ -1,4 +1,4 @@
-# Driver Drowsiness Detection using Computer Vision
+Markdown# Driver Drowsiness Detection using Computer Vision
 
 A real-time Computer Vision system that monitors a driver through a webcam or video file to detect eye closure, yawning, and fatigue patterns, displaying live status and metrics on screen and triggering a non-blocking audio alarm on Windows.
 
@@ -104,3 +104,15 @@ Confusion matrix charts are saved under `outputs/` (for example, `confusion_CV_C
 git clone [https://github.com/torky2158-cpu/driver-drowsiness-detection-cv.git](https://github.com/torky2158-cpu/driver-drowsiness-detection-cv.git)
 cd driver-drowsiness-detection-cv
 pip install -r requirements.txt
+UsageThe system runs in two modes:Pure Computer Vision (main.py): Uses MediaPipe landmarks, geometric ratios (EAR, MAR), mouth area/contours, PERCLOS, and 4-second per-driver calibration directly on CPU.Bashpython main.py
+Hybrid CV + CNN (main_cnn.py): Combines the CV pipeline with the calibrated MobileNetV3-Small model (outputs/best_model.pt) over the initial 4-second calibration window (supports --cnn-threshold, e.g. python main_cnn.py --cnn-threshold 0.75).Bashpython main_cnn.py
+The face landmark model is downloaded automatically on the first run. Look at the camera with your eyes open for the first 4 seconds to calibrate.KeyActionqQuitcRecalibratedDebug view (convex hulls, thresholds, chain code)Options: --camera 1 to choose another camera index, --video path.mp4 to run on a video file.Project StructurePlaintextmain.py                 live system (Computer Vision only) with decision rules and alarm
+main_cnn.py             hybrid mode combining CV with calibrated MobileNetV3-Small
+vision.py               shared Computer Vision techniques
+train.py                data preparation, CNN training and evaluation
+outputs/                best_model.pt, comparison.csv, thresholds.json, and confusion matrices
+models/                 local model files (if present)
+requirements.txt        runtime dependencies
+requirements-train.txt  training dependencies
+README.md               project documentation
+LimitationsThis is an academic project, not a certified safety system.AcknowledgementsNTHU-DDD dataset by the Computer Vision Lab, National Tsing Hua University. Face landmarks by MediaPipe.
