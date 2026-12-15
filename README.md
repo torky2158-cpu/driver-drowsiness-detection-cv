@@ -48,12 +48,12 @@ During the first **4 seconds** (or upon pressing `c`), the system calibrates to 
 | Convex Hull | Eye and mouth regions (`vision.py`) | Yes (region masks) |
 | Otsu thresholding, morphology, contours | Mouth opening area (`vision.py`) | Yes (yawn check) |
 | `EAR`, `MAR`, `PERCLOS` and time rules | Eye closure, yawning and fatigue logic | Yes |
-| `MobileNetV3-Small` (`outputs/best_model.pt`) | Hybrid inference (`main_cnn.py`, trained in `train.py`) | Yes (in `main_cnn.py`) |
+| `MobileNetV3-Small` (`outputs/best_model.pt`) | Hybrid inference (`main_cnn.py`) | Yes (in `main_cnn.py`) |
 | Otsu threshold on the eyes, Freeman chain code | Debug view (`d` key) | No (illustration only) |
 
 ## Data and Preprocessing
 
-- **Dataset:** NTHU Driver Drowsiness Detection (NTHU-DDD), Computer Vision Lab, National Tsing Hua University. Prepared set of 18,000 samples (`train: 10025`, `val: 5939`, `test: 1825`), across subjects with and without glasses, covering yawning, slow blinking with nodding, and normal driving. (`main.py` runs directly without needing the dataset, while `train.py` prepares the data, trains `MobileNetV3-Small`, and evaluates on unseen subjects.)
+- **Dataset:** NTHU Driver Drowsiness Detection (NTHU-DDD), Computer Vision Lab, National Tsing Hua University. Prepared set of 18,000 samples (`train: 10025`, `val: 5939`, `test: 1825`), across subjects with and without glasses, covering yawning, slow blinking with nodding, and normal driving. (`main.py` runs directly without needing the dataset, while `train.py` prepares data and evaluates `MobileNetV3-Small` on unseen subjects.)
 - **Subject-Wise Split:** Split by driver/subject (`Test subject: 006`) so the test subject is never seen during training.
 - **Preprocessing:**
   - Brightness check, then gamma correction and CLAHE for dark images
@@ -77,13 +77,7 @@ Test subject: `006` (`1,825` test frames, unseen during training). Metrics are c
 
 ### Confusion Matrices
 
-Confusion matrix plots are generated inside `outputs/`:
-- `outputs/confusion_CVonly.png`
-- `outputs/confusion_CVonly_calibrated.png`
-- `outputs/confusion_CNNonly.png`
-- `outputs/confusion_CNNonly_calibrated.png`
-- `outputs/confusion_CV_CNN.png`
-- `outputs/confusion_CV_CNN_calibrated.png`
+Confusion matrix charts are saved under `outputs/` (for example, `confusion_CV_CNN_calibrated.png` for the best-performing calibrated hybrid mode).
 
 ## Discussion
 
